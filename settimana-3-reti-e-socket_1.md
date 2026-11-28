@@ -62,14 +62,23 @@ def porta_aperta(host, porta):
 
 **Test:** `python -m http.server 8000` in un secondo PowerShell apre la porta 8000 sul PC. Lo script deve stampare `True` con il server acceso e `False` da spento.
 
-**Il mio scanner:** [incolla qui lo scanner che hai scritto tu: un ciclo `for` su un intervallo di porte che stampa quelle aperte]
+**Il mio scanner:** 
+import socket
 
-## Problema incontrato
-Lo script stampava sempre `0`. Chiarimento: `connect_ex` restituisce `0` quando la porta è **aperta**, quindi stampare direttamente il risultato non dice "chiusa o aperta" in modo leggibile. Va confrontato con `== 0`. Controlli utili: server `http.server` spento prima del test, `==` e non `=`, nessuna VPN o antivirus che intercetta il traffico.
-**Causa nel mio caso:** [scrivi qui cosa hai scoperto tu]
+def portaaperta(host,porta):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(1)
+        return (s.connect_ex((host, porta))==0
 
-## Regole
-- Scansioni solo su `127.0.0.1` o su dispositivi miei. Scansionare reti altrui senza permesso è reato (art. 615-ter c.p.).
 
-## Note personali
-[Scrivi 2-3 righe tue: cosa ti è sembrato più difficile della settimana e cosa hai capito meglio.]
+def porte_aperte(host, intervallo):
+    aperte=[]
+    for i in intervallo:
+       if portaaperta(host,i):
+           aperte.append(i)
+    return aperte
+
+
+print(porte_aperte('127.0.0.1',(8000, 9999) ))
+
+.
