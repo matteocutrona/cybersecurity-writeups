@@ -1,77 +1,95 @@
-# Bandit (OverTheWire), livelli 0-11
 
-Bandit è un wargame che insegna la riga di comando Linux attraverso una connessione SSH.
-Host: `bandit.labs.overthewire.org`, porta `2220`. Le password dei livelli non sono incluse: qui c'è il ragionamento.
+Bandit (OverTheWire), Levels 0-11
 
-## Livello 0: connessione
-**Obiettivo:** accedere al server via SSH.
-**Comando:** `ssh bandit0@bandit.labs.overthewire.org -p 2220`
-**Cosa fa:** apre una sessione remota come utente `bandit0`. `-p 2220` indica la porta, diversa dalla 22 standard.
+Bandit is a wargame that teaches Linux command-line basics through an SSH connection.
+Host: bandit.labs.overthewire.org
+Port: 2220
+Level passwords are not included here, just the reasoning behind each solution.
 
-## Livello 0 → 1
-**Obiettivo:** trovare la password in un file nella cartella home.
-**Comandi:** `ls`, `cat readme`
-**Cosa fanno:** `ls` elenca i file, `cat` ne stampa il contenuto.
+Level 0: Connection
 
-## Livello 1 → 2
-**Obiettivo:** leggere un file il cui nome è `-`.
-**Comando:** `cat ./-`
-**Perché:** senza `./` il trattino viene interpretato come opzione o come standard input. Con `./` diventa il percorso di un file.
+Goal: Connect to the server via SSH.
+Command: ssh bandit0@bandit.labs.overthewire.org -p 2220
+How it works: Opens a remote session as bandit0. -p 2220 specifies the port, since it is different from the standard port 22.
 
-## Livello 2 → 3
-**Obiettivo:** leggere un file con spazi nel nome.
-**Comando:** `cat "spaces in this filename"`
-**Perché:** la shell usa gli spazi per separare gli argomenti. Servono virgolette, oppure l'escape con `\`, oppure il completamento con Tab.
+Level 0 -> 1
 
-## Livello 3 → 4
-**Obiettivo:** trovare un file nascosto dentro la cartella `inhere`.
-**Comandi:** `cd inhere`, `ls -a`, `cat` sul file nascosto
-**Perché:** su Linux i file che iniziano con `.` sono nascosti e `ls -a` li mostra.
+Goal: Find the password in a file inside the home directory.
+Commands: ls, cat readme
+How it works: ls lists the files, and cat prints the content of readme.
 
-## Livello 4 → 5
-**Obiettivo:** tra più file, trovare l'unico leggibile dall'uomo.
-**Comandi:** `file ./*`, poi `cat` sul file di tipo "ASCII text"
-**Perché:** `file` riconosce il tipo di contenuto, così non si aprono a caso file binari. Il `./` serve perché i nomi iniziano con `-`.
+Level 1 -> 2
 
-## Livello 5 → 6
-**Obiettivo:** trovare un file che sia leggibile, di 1033 byte e non eseguibile, in mezzo a molte cartelle.
-**Comando:** `find . -type f -size 1033c ! -executable`
-**Cosa fa:** `find` cerca per criteri: `-type f` solo file, `-size 1033c` dimensione in byte, `!` nega la condizione seguente.
+Goal: Read a file named -.
+Command: cat ./-
+Why: Without ./, the dash is treated as an option or standard input. Adding ./ makes it a file path.
 
-## Livello 6 → 7
-**Obiettivo:** trovare un file in tutto il server, con proprietario `bandit7`, gruppo `bandit6` e dimensione 33 byte.
-**Comando:** `find / -user bandit7 -group bandit6 -size 33c 2>/dev/null`
-**Cosa fa:** parte dalla radice `/` e filtra per utente, gruppo e dimensione. `2>/dev/null` scarta gli errori "Permission denied", che altrimenti coprono il risultato.
+Level 2 -> 3
 
-## Livello 7 → 8
-**Obiettivo:** trovare la password accanto alla parola "millionth" in un file molto lungo.
-**Comando:** `grep millionth data.txt`
-**Cosa fa:** `grep` stampa solo le righe che contengono la stringa cercata.
+Goal: Read a file with spaces in its name.
+Command: cat "spaces in this filename"
+Why: The shell uses spaces to separate arguments. You need quotes, a backslash escape (), or Tab autocomplete.
 
-## Livello 8 → 9
-**Obiettivo:** trovare l'unica riga che compare una sola volta.
-**Comando:** `sort data.txt | uniq -u`
-**Perché:** `uniq` confronta solo righe adiacenti, quindi prima si ordina con `sort`. `-u` mostra solo le righe uniche. La pipe `|` passa l'output di un comando al successivo.
+Level 3 -> 4
 
-## Livello 9 → 10
-**Obiettivo:** estrarre la password da un file binario, dove è una delle poche stringhe leggibili, preceduta da alcuni `=`.
-**Comando:** `strings data.txt | grep "=="`
-**Cosa fa:** `strings` estrae il testo leggibile da un file binario, `grep` filtra le righe con i caratteri `=`.
+Goal: Find a hidden file inside the inhere folder.
+Commands: cd inhere, ls -a, cat on the hidden file
+Why: On Linux, files starting with a dot are hidden, and ls -a reveals them.
 
-## Livello 10 → 11
-**Obiettivo:** decodificare un file in base64.
-**Comando:** `base64 -d data.txt`
-**Nota:** base64 è una codifica, non una cifratura: non protegge niente, serve solo a rappresentare dati in forma testuale.
+Level 4 -> 5
 
-## Livello 11 → 12
-**Obiettivo:** leggere un file in cui ogni lettera è stata spostata di 13 posizioni (ROT13).
-**Comando:** `cat data.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'`
-**Cosa fa:** `tr` sostituisce i caratteri secondo una mappa. Applicando ROT13 due volte si torna al testo originale.
+Goal: Find the only human-readable file among several files.
+Commands: file ./*, then cat on the "ASCII text" file
+Why: file checks the content type so you do not open binary files by mistake. The ./ is needed because the filenames start with a dash.
 
-## Concetti ricorrenti
-- Pipe (`|`) e redirect (`2>/dev/null`) per combinare comandi.
-- Virgolette e `./` per gestire nomi di file particolari.
-- `man` e `--help` come prima fonte per capire un comando nuovo.
+Level 5 -> 6
 
-## Note personali
-Il livello su cui ho riscontrato più difficoltà è dall'11 al 12. Ho trovato più complicato del resto la ROT13.
+Goal: Find a readable, 1033-byte, non-executable file buried in a bunch of folders.
+Command: find . -type f -size 1033c ! -executable
+How it works: find searches by specific criteria: -type f looks for files only, -size 1033c checks the exact size in bytes, and ! negates the condition after it.
+
+Level 6 -> 7
+
+Goal: Find a file anywhere on the server owned by user bandit7, group bandit6, and 33 bytes in size.
+Command: find / -user bandit7 -group bandit6 -size 33c 2>/dev/null
+How it works: Starts from the root / and filters by user, group, and size. 2>/dev/null hides "Permission denied" errors that would otherwise flood the screen.
+
+Level 7 -> 8
+
+Goal: Find the password next to the word "millionth" in a very long file.
+Command: grep millionth data.txt
+How it works: grep prints only the lines that contain the searched word.
+
+Level 8 -> 9
+
+Goal: Find the only line that appears just once.
+Command: sort data.txt | uniq -u
+Why: uniq only compares adjacent lines, so you have to sort the file first with sort. -u shows only unique lines, and the pipe | passes the output of one command to the next.
+
+Level 9 -> 10
+
+Goal: Extract the password from a binary file, where it is one of the few readable strings preceded by some = signs.
+Command: strings data.txt | grep "=="
+How it works: strings pulls readable text from a binary file, and grep filters the lines with the = characters.
+
+Level 10 -> 11
+
+Goal: Decode a base64 file.
+Command: base64 -d data.txt
+Note: Base64 is an encoding, not encryption. It does not protect anything; it just represents data as plain text.
+
+Level 11 -> 12
+
+Goal: Read a file where every letter has been shifted by 13 positions (ROT13).
+Command: cat data.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'
+How it works: tr replaces characters based on a map. Applying ROT13 twice brings back the original text.
+
+Recurring concepts
+
+Pipes (|) and redirection (2>/dev/null) to combine commands.
+Quotes and ./ to handle unusual filenames.
+Using man and --help as the first step to understand a new command.
+
+Personal notes
+
+The level I had the most trouble with was 11 to 12. Figuring out ROT13 felt a bit trickier than the rest.
