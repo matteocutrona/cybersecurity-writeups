@@ -1,56 +1,61 @@
-# Settimana 2: Bandit (OverTheWire) livelli 12-15 e Python con file e stringhe
 
-Stato: livelli 12-15 completati, livello 16 ancora aperto. Le password dei livelli non sono incluse.
+Bandit (OverTheWire) Levels 12-15 and Python with Files and Strings
 
-## Livello 12 → 13: hexdump e compressioni annidate
-**Obiettivo:** `data.txt` è un hexdump di un file compresso più volte.
-**Comandi:**
-- `mktemp -d`, poi `cp data.txt` e `cd` nella cartella temporanea: la home non è scrivibile.
-- `xxd -r data.txt > data`: riconverte l'hexdump nel file binario originale.
-- `file data`: riconosce il tipo di compressione dal contenuto.
-- `mv data data.gz` e `gzip -d data.gz`, oppure `bzip2 -d`, oppure `tar xf`, a seconda del tipo.
+Status: levels 12-15 completed, level 16 still open. Level passwords are not included.
 
-Si ripete il ciclo `file` e decompressione finché compare "ASCII text".
-**Concetti:** un hexdump è la rappresentazione testuale dei byte. `file` guarda il contenuto, non l'estensione. `gzip` e `bzip2` richiedono l'estensione giusta nel nome.
+Level 12 -> 13: Hexdump and nested compressions
 
-## Livello 13 → 14: chiave SSH privata
-**Obiettivo:** non c'è una password, ma un file `sshkey.private` per entrare come `bandit14`.
-**Comando:** `ssh -i sshkey.private bandit14@localhost -p 2220`
-**Concetti:** una chiave privata dimostra chi sei al posto della password. `localhost` indica la macchina su cui sei già. Una volta dentro, la password del livello è in `/etc/bandit_pass/bandit14`, leggibile con `cat`.
+Goal: data.txt is a hexdump of a file compressed multiple times.
+Commands:
+mktemp -d, then cp data.txt and cd into the temporary folder, because the home directory is not writable.
+xxd -r data.txt > data: converts the hexdump back into the original binary file.
+file data: checks the compression type from the file content.
+mv data data.gz and gzip -d data.gz, or bzip2 -d, or tar xf, depending on the type.
+Repeat the file and decompression cycle until "ASCII text" shows up.
+Concepts: a hexdump is the text representation of bytes. file looks at the content, not the extension. gzip and bzip2 require the right extension in the filename.
 
-## Livello 14 → 15: inviare la password a una porta
-**Obiettivo:** inviare la password del livello alla porta 30000 di `localhost`.
-**Comando:** `cat /etc/bandit_pass/bandit14 | nc localhost 30000`
-**Cosa fa:** `nc` (netcat) apre una connessione TCP e invia il testo. Il server risponde con la password successiva.
+Level 13 -> 14: Private SSH key
 
-## Livello 15 → 16: la stessa cosa, ma cifrata (SSL/TLS)
-**Obiettivo:** inviare la password alla porta 30001, che accetta solo connessioni cifrate.
-**Comando:** `cat /etc/bandit_pass/bandit15 | openssl s_client -connect localhost:30001 -quiet -ign_eof`
-**Concetti:** `nc` invia in chiaro. `openssl s_client` stabilisce una connessione TLS prima di inviare i dati. `-quiet` evita che certi caratteri vengano interpretati come comandi dal client.
+Goal: there is no password, just an sshkey.private file to log in as bandit14.
+Command: ssh -i sshkey.private bandit14@localhost -p 2220
+Concepts: a private key proves who you are instead of a password. localhost refers to the machine you are already on. Once inside, the level password is in /etc/bandit_pass/bandit14, readable with cat.
 
-## Livello 16: problema ancora aperto
-**Obiettivo:** tra le porte 31000-32000 di `localhost`, trovare quella con SSL che restituisce una chiave privata per il livello successivo.
-**Cosa ho provato:** accesso da `localhost` e non, uso di una cartella temporanea, controllo del contenuto del file della chiave e dei permessi.
-**Risultato:** il file della chiave risultava vuoto (0 righe), quindi il problema è a monte, nella scelta della porta o nella risposta del server.
-**Prossimi passi:**
-- Elencare le porte aperte con `nmap -sV -p 31000-32000 localhost`.
-- Provare ogni porta con SSL e guardare l'output grezzo.
-- Automatizzare la prova con un ciclo `for` in Bash.
+Level 14 -> 15: Sending the password to a port
 
-## Python: file e stringhe
-**Concetti:**
-- `open(nome, modo)` con modi `"r"` (lettura), `"w"` (scrittura, sovrascrive) e `"a"` (aggiunge).
-- `with` chiude il file automaticamente.
-- Metodi di stringa utili: `split()`, `lower()`, `strip()`.
+Goal: send the level password to port 30000 on localhost.
+Command: cat /etc/bandit_pass/bandit14 | nc localhost 30000
+How it works: nc (netcat) opens a TCP connection and sends the text. The server replies with the next password.
 
-**Esempio minimo:** contare le parole di un file.
+Level 15 -> 16: Same thing, but encrypted (SSL/TLS)
+
+Goal: send the password to port 30001, which only accepts encrypted connections.
+Command: cat /etc/bandit_pass/bandit15 | openssl s_client -connect localhost:30001 -quiet -ign_eof
+Concepts: nc sends data in plain text. openssl s_client sets up a TLS connection before sending the data. -quiet stops certain characters from being treated as commands by the client.
+
+Level 16: Still open
+
+Goal: among ports 31000-32000 on localhost, find the one running SSL that returns a private key for the next level.
+What I tried: logging in from localhost and remotely, using a temporary folder, checking the key file content and permissions.
+Result: the key file turned out empty (0 lines), so the issue is earlier on, either in picking the right port or in the server response.
+Next steps:
+List open ports with nmap -sV -p 31000-32000 localhost.
+Test each port with SSL and check the raw output.
+Automate the check with a Bash for loop.
+
+Python: Files and strings
+
+Concepts:
+open(name, mode) with modes "r" (read), "w" (write, overwrites), and "a" (append).
+with closes the file automatically.
+Useful string methods: split(), lower(), strip().
+
+Minimal example: counting the words in a file.
 ```python
-with open("prova.txt") as f:
+with open("prova.txt", "r") as f:
     testo = f.read()
 print(len(testo.split()))
 ```
-
-**Il mio script:** 
+or
 def contaparole(nomefile):
     with open(nomefile,"r") as f:
         contents=f.read()
