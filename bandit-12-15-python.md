@@ -56,8 +56,9 @@ with open("prova.txt", "r") as f:
 print(len(testo.split()))
 ```
 or
-def contaparole(nomefile):
+```def contaparole(nomefile):
     with open(nomefile,"r") as f:
         contents=f.read()
         parole=contents.split()
     return len(parole)
+```
