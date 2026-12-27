@@ -48,7 +48,7 @@ MITRE ATT&CK mapping (for a SOC report):
 - 21 → 22: a cron job runs at fixed times. I read `/etc/cron.d/` to find the script, then the script to see where it writes its output.
 - 22 → 23: the cron script builds a file name with `md5sum`. I reproduce the calculation for the other user to find the file.
 
-What finally unblocked level 16: [write what you found: wrong port, wrong user, empty output... and how you fixed it]
+
 
 Concepts for the SOC job: setuid, cron and listening ports are all things that attackers abuse and that appear in logs.
 
