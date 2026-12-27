@@ -32,15 +32,7 @@ Goal: send the password to port 30001, which only accepts encrypted connections.
 Command: cat /etc/bandit_pass/bandit15 | openssl s_client -connect localhost:30001 -quiet -ign_eof
 Concepts: nc sends data in plain text. openssl s_client sets up a TLS connection before sending the data. -quiet stops certain characters from being treated as commands by the client.
 
-Level 16: Still open
 
-Goal: among ports 31000-32000 on localhost, find the one running SSL that returns a private key for the next level.
-What I tried: logging in from localhost and remotely, using a temporary folder, checking the key file content and permissions.
-Result: the key file turned out empty (0 lines), so the issue is earlier on, either in picking the right port or in the server response.
-Next steps:
-List open ports with nmap -sV -p 31000-32000 localhost.
-Test each port with SSL and check the raw output.
-Automate the check with a Bash for loop.
 
 Python: Files and strings
 
